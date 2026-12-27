@@ -1,5 +1,5 @@
 {
-  "version": "1.36",
-  "url": "https://github.com/PolloLocoP/tropicuba-city/releases/download/v1.36/TropiCuba-City-v1.36.apk",
-  "notes": "Ajuste para pantallas pequeñas: icono de carga redondo y celular del juego sin recortes."
+  "version": "1.37",
+  "url": "https://github.com/PolloLocoP/tropicuba-city/releases/download/v1.37/TropiCuba-City-v1.37.apk",
+  "notes": "Servidor nuevo en Cloudflare: el online ya funciona desde Cuba sin VPN."
 }
