@@ -17,25 +17,30 @@ jobs:
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
-      - name: Preparar Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Instalar Firebase CLI
-        run: npm install -g firebase-tools
-      - name: Guardar la llave de Firebase
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-key.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-key.json" >> "$GITHUB_ENV"
+
       - name: Publicar el APK en GitHub Releases
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION=$(node -p "require('./version.json').version")
+          VERSION=$(python3 -c "import json;print(json.load(open('version.json'))['version'])")
           APK=$(ls public/*v$VERSION.apk | head -n 1)
           gh release create "v$VERSION" "$APK" --title "TropiCuba City v$VERSION" --notes "Actualización v$VERSION" || gh release upload "v$VERSION" "$APK" --clobber
-          node -e "const fs=require('fs');const v=require('./version.json');const apk=require('path').basename(process.argv[1]);v.url='https://github.com/'+process.env.GITHUB_REPOSITORY+'/releases/download/v'+v.version+'/'+apk;fs.writeFileSync('version.json',JSON.stringify(v,null,2));console.log(v.url);" "$APK"
-      - name: Actualizar el aviso de versión en la base de datos
-        run: firebase database:update /appUpdate version.json --project tropicuba-city --non-interactive --force
+          python3 - "$APK" <<'PY'
+          import json, os, sys
+          v = json.load(open('version.json'))
+          apk = os.path.basename(sys.argv[1])
+          v['url'] = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/releases/download/v' + v['version'] + '/' + apk
+          json.dump(v, open('version.json', 'w'), indent=2)
+          print(v['url'])
+          PY
+
+      - name: Actualizar el aviso de versión en Cloudflare
+        env:
+          CLOUDFLARE_PUBLISH_SECRET: ${{ secrets.CLOUDFLARE_PUBLISH_SECRET }}
+        run: |
+          curl -fsS -X POST "https://tropicuba-city.tropicuba-city.workers.dev/appUpdate" \
+            -H "Content-Type: application/json" \
+            -H "X-Publish-Secret: $CLOUDFLARE_PUBLISH_SECRET" \
+            --data @version.json
+          echo
+          curl -fsS "https://tropicuba-city.tropicuba-city.workers.dev/appUpdate"
