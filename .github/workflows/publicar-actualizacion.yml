@@ -8,6 +8,9 @@ on:
       - ".github/workflows/publicar-actualizacion.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -26,7 +29,13 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-key.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-key.json" >> "$GITHUB_ENV"
-      - name: Subir el APK a Firebase Hosting
-        run: firebase deploy --only hosting --project tropicuba-city --non-interactive
+      - name: Publicar el APK en GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./version.json').version")
+          APK=$(ls public/*.apk | head -n 1)
+          gh release create "v$VERSION" "$APK" --title "TropiCuba City v$VERSION" --notes "Actualización v$VERSION" || gh release upload "v$VERSION" "$APK" --clobber
+          node -e "const fs=require('fs');const v=require('./version.json');const apk=require('path').basename(process.argv[1]);v.url='https://github.com/'+process.env.GITHUB_REPOSITORY+'/releases/download/v'+v.version+'/'+apk;fs.writeFileSync('version.json',JSON.stringify(v,null,2));console.log(v.url);" "$APK"
       - name: Actualizar el aviso de versión en la base de datos
         run: firebase database:update /appUpdate version.json --project tropicuba-city --non-interactive --force
