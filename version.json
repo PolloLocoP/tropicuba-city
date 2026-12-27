@@ -1,5 +1,5 @@
 {
-  "version": "1.33",
-  "url": "https://github.com/PolloLocoP/tropicuba-city/releases/download/v1.33/TropiCuba-City-v1.33.apk",
-  "notes": "Ajuste de precios y ganancias de los rigs de minería."
+  "version": "1.35",
+  "url": "https://github.com/PolloLocoP/tropicuba-city/releases/download/v1.35/TropiCuba-City-v1.35.apk",
+  "notes": "Campo del nombre vacío al crear el personaje y escritura del nombre y el correo de izquierda a derecha."
 }
