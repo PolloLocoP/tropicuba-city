@@ -1,5 +1,5 @@
 {
-  "version": "1.35",
-  "url": "https://github.com/PolloLocoP/tropicuba-city/releases/download/v1.35/TropiCuba-City-v1.35.apk",
-  "notes": "Campo del nombre vacío al crear el personaje y escritura del nombre y el correo de izquierda a derecha."
+  "version": "1.36",
+  "url": "https://github.com/PolloLocoP/tropicuba-city/releases/download/v1.36/TropiCuba-City-v1.36.apk",
+  "notes": "Ajuste para pantallas pequeñas: icono de carga redondo y celular del juego sin recortes."
 }
